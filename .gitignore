@@ -1,0 +1,16 @@
+# Music files (not shared publicly)
+
+# Zip downloads
+*.zip
+
+# System files
+.DS_Store
+Thumbs.db
+*.7z
+*.zip
+.env
+.venv/
+__pycache__/
+node_modules/
+build/
+dist/

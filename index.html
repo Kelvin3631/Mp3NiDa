@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dassa's MP3</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="images/melt.png" as="image">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="MP3">
+<meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+</head>
+<body>
+
+<div class="splash" id="splash" aria-hidden="true">
+    <div class="melt" id="melt"></div>
+    <p>Dassa's MP3</p>
+</div>
+<script>
+(() => {
+    const splash = document.getElementById("splash");
+    const melt = document.getElementById("melt");
+    const STRIPS = 56;
+    // The circle is cut into thin strips so each one can drip at its own speed
+    for (let i = 0; i < STRIPS; i++) {
+        const strip = document.createElement("div");
+        strip.className = "drip";
+        strip.style.setProperty("--i", i);
+        strip.style.setProperty("--lag", `${(0.22 + 0.15 * Math.sin(i * 0.42) + 0.07 * Math.sin(i * 1.15)).toFixed(2)}s`);
+        strip.innerHTML = '<div class="face"></div>';
+        melt.appendChild(strip);
+    }
+    // One seamless picture is shown until the melting starts, so no strip edges are visible
+    const whole = document.createElement("div");
+    whole.className = "face whole";
+    melt.appendChild(whole);
+    // If melt.png is missing, fall back to the player's background picture
+    const picture = new Image();
+    picture.onerror = () => splash.classList.add("no-picture");
+    picture.src = "images/melt.png";
+    const done = () => splash.remove();
+    splash.addEventListener("click", done);
+    splash.addEventListener("animationend", (e) => { if (e.target === splash) done(); });
+    setTimeout(done, 4000);
+})();
+</script>
+
+<div class="app">
+<main class="mp3">
+    <header class="topbar">
+        <button class="icon-btn" id="collapseBtn" aria-label="Open library"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div><h1>Now Playing</h1><p class="label">Dassa's MP3</p></div>
+        <button class="icon-btn" id="moreBtn" aria-label="More options"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
+    </header>
+
+    <section class="stage">
+        <canvas id="vizLeft" class="viz" aria-hidden="true"></canvas>
+        <div class="disc">
+            <svg class="ring" id="ring" viewBox="0 0 200 200" aria-hidden="true">
+                <path id="ringTrack"/><path id="ringFill"/><path id="ringHit"/>
+                <circle id="ringKnob" r="5"/>
+            </svg>
+            <div class="art">
+                <img id="dancer" src="images/frame1.png" class="pixel-character" alt="Pixel Dancer">
+            </div>
+        </div>
+        <canvas id="vizRight" class="viz" aria-hidden="true"></canvas>
+    </section>
+
+    <section class="meta">
+        <div class="track-info">
+            <p id="trackTitle">Track Title</p>
+            <p id="trackArtist">Artist Name</p>
+        </div>
+        <button id="likeBtn" class="icon-btn like" aria-label="Favorite" aria-pressed="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.1-8 11-8 11z"/></svg></button>
+    </section>
+
+    <div class="progress-container">
+        <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1" aria-label="Seek">
+        <div class="times"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
+    </div>
+
+    <div class="controls">
+        <button id="shuffleBtn" class="round toggle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l9 10h4M3 17h4l9-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+        <button id="prevBtn" class="skip" title="Previous" aria-label="Previous"><svg class="" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
+        <button id="playPauseBtn" class="play-btn" title="Play" aria-label="Play">
+            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6v12M16 6v12" stroke-width="4"/></svg>
+            <span class="flower-burst" id="flowerBurst"></span>
+        </button>
+        <button id="nextBtn" class="skip" title="Next" aria-label="Next"><svg class="" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+        <button id="repeatBtn" class="round toggle on" title="Repeat all" aria-label="Repeat all"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/></svg><b id="repeatOne">1</b></button>
+    </div>
+
+    <div class="volume-row">
+        <button class="icon-btn" id="muteBtn" aria-label="Mute"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/></svg></button>
+        <input type="range" id="volumeBar" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+        <button class="icon-btn" id="louderBtn" aria-label="Volume up"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button>
+    </div>
+
+    <nav class="dock"><button class="round nav-btn" id="listBtn" data-tab="playlist" aria-label="Playlist"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h6M19 11v7"/><circle cx="16.8" cy="18" r="2.2"/></svg><span>Playlist</span></button><button class="round nav-btn" id="favBtn" data-tab="favorites" aria-label="Favorites"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.1-8 11-8 11z"/></svg><span>Favorites</span></button><button class="round nav-btn" id="eqBtn" data-tab="eq" aria-label="Equalizer"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><path d="M4 14h4M10 8h4M16 15h4" stroke-width="3.5"/></svg><span>Equalizer</span></button><button class="round nav-btn" id="timerBtn" data-tab="timer" aria-label="Timer"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14V10M9 3h6M12 3v4"/></svg><span>Timer</span></button></nav>
+    <p class="status" id="status" role="status"></p>
+    <div class="app-row">
+        <span id="offlineStatus" role="status"></span>
+        <button id="installBtn" hidden>Install app</button>
+    </div>
+</main>
+
+<aside class="playlist-panel" id="playlistPanel">
+    <div class="panel-head">
+        <div class="tabs" role="tablist"><button role="tab" data-tab="playlist">Playlist</button><button role="tab" data-tab="favorites">Favorites</button><button role="tab" data-tab="eq">Equalizer</button><button role="tab" data-tab="timer">Timer</button></div>
+        <button class="icon-btn close" id="closeBtn" aria-label="Close"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <section class="view" data-view="playlist">
+        <input type="search" id="search" placeholder="Search songs or artists" aria-label="Search">
+        <ul id="playlist" class="songs"></ul>
+    </section>
+    <section class="view" data-view="favorites">
+        <ul id="favList" class="songs"></ul>
+        <p class="empty" id="favEmpty">No favorites yet. Tap a heart to save a song here.</p>
+    </section>
+    <section class="view" data-view="eq">
+        <div class="chips" id="presets"></div>
+        <div class="bands" id="bands"></div>
+        <p class="empty" id="eqNote"></p>
+    </section>
+    <section class="view" data-view="timer">
+        <p class="empty">Pause the music after:</p>
+        <div class="chips" id="timers"></div>
+        <p class="countdown" id="countdown">Timer off</p>
+    </section>
+</aside>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script src="input.js"></script>
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker
+            .register("./sw.js")
+            .then(() => {
+                console.log("Service Worker Registered");
+            })
+            .catch((error) => {
+                console.log("Service Worker Error:", error);
+            });
+    });
+}
+</script>
+</body>
+</html>
