@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="images/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="MP3">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1f2226">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 </head>
 <body>
@@ -57,6 +57,7 @@
         <button class="icon-btn" id="moreBtn" aria-label="More options"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></svg></button>
     </header>
 
+    <div class="hero">
     <section class="stage">
         <canvas id="vizLeft" class="viz" aria-hidden="true"></canvas>
         <div class="disc">
@@ -65,19 +66,28 @@
                 <circle id="ringKnob" r="5"/>
             </svg>
             <div class="art">
-                <img id="dancer" src="images/frame1.png" class="pixel-character" alt="Pixel Dancer">
+                <svg class="vinyl-text" viewBox="0 0 200 200" aria-hidden="true">
+                    <defs><path id="vinylPath" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+                    <text><textPath href="#vinylPath" id="vinylText"></textPath></text>
+                </svg>
             </div>
         </div>
         <canvas id="vizRight" class="viz" aria-hidden="true"></canvas>
     </section>
 
     <section class="meta">
+        <div class="plate">
         <div class="track-info">
+            <p class="now-tag"><i class="live-dot"></i><span id="nowTag">Paused</span></p>
             <p id="trackTitle">Track Title</p>
             <p id="trackArtist">Artist Name</p>
+            <p class="side-tag" id="sideTag">SIDE A</p>
         </div>
         <button id="likeBtn" class="icon-btn like" aria-label="Favorite" aria-pressed="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-8-4.9-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6.1-8 11-8 11z"/></svg></button>
+        </div>
     </section>
+        <div class="tonearm" aria-hidden="true"><i class="arm"><b class="head"></b></i></div>
+    </div>
 
     <div class="progress-container">
         <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1" aria-label="Seek">

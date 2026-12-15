@@ -1,36 +1,4 @@
 
-const dancer = document.getElementById("dancer");
-
-const frames = [
-    "images/frame1.png",
-    "images/frame2.png",
-    "images/frame3.png",
-    "images/frame4.png",
-    "images/frame5.png",
-    "images/frame6.png",
-    "images/frame7.png",
-    "images/frame8.png",
-];
-
-let currentFrame = 0;
-let danceTimer = null;
-
-function startDancing() {
-    if (danceTimer) return;
-    danceTimer = setInterval(() => {
-        dancer.src = frames[currentFrame];
-        currentFrame = (currentFrame + 1) % frames.length;
-    }, 120);
-}
-
-function stopDancing() {
-    clearInterval(danceTimer);
-    danceTimer = null;
-    dancer.src = frames[0];
-    currentFrame = 0;
-}
-
-
 const tracks = [
     { title: "Paradise", artist: "Chase Atlantic", src: "paradise.mp3", duration: "4:16" },
     { title: "Don't wanna cry", artist: "Seventeen", src: "17.mp3", duration: "3:26" },
@@ -151,12 +119,30 @@ function popFlowers() {
     flowerBurst.classList.add("burst");
 }
 
+// Song title written around the record
+function updateVinylText(track) {
+    const el = document.getElementById("vinylText");
+    if (!el) return;
+    const unit = `${track.title} \u2022 ${track.artist} \u2022 `.toUpperCase();
+    const circumference = 490;                              // 2 * PI * 78
+    const repeats = Math.max(1, Math.floor(circumference / (unit.length * 7.2)));
+    el.textContent = unit.repeat(repeats);
+    el.setAttribute("textLength", circumference - 4);
+    el.setAttribute("lengthAdjust", "spacing");
+}
+
 function loadTrack(index) {
     trackIndex = (index + tracks.length) % tracks.length;
     const track = tracks[trackIndex];
     audio.src = track.src;
     trackTitleEl.textContent = track.title;
     trackArtistEl.textContent = track.artist;
+    updateVinylText(track);
+    const sideEl = document.getElementById("sideTag");
+    if (sideEl) {
+        const side = trackIndex < tracks.length / 2 ? "A" : "B";
+        sideEl.textContent = `SIDE ${side} \u00b7 ${String(trackIndex + 1).padStart(2, "0")} / ${tracks.length}`;
+    }
     durationEl.textContent = track.duration || "0:00";
     currentTimeEl.textContent = "0:00";
     progressBar.max = 100;
@@ -182,9 +168,10 @@ function pauseTrack() {
 
 function setPlayingUI(playing) {
     document.body.classList.toggle("playing", playing);
+    const tagEl = document.getElementById("nowTag");
+    if (tagEl) tagEl.textContent = playing ? "Now spinning" : "Paused";
     playPauseBtn.title = playing ? "Pause" : "Play";
     playPauseBtn.setAttribute("aria-label", playPauseBtn.title);
-    playing ? startDancing() : stopDancing();
 }
 
 function togglePlayPause() {
@@ -648,7 +635,7 @@ async function saveSongsOffline() {
         }
         offlineEl.textContent = failed
             ? `${done}/${tracks.length} songs saved offline. Reopen online to retry.`
-            : "All songs ready offline ✓";
+            : "";
     } catch {
         offlineEl.textContent = "Offline saving isn't available here.";
     } finally {

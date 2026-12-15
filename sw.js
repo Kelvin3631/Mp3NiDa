@@ -1,4 +1,4 @@
-const CACHE_NAME = "dassa-mp3-v15";
+const CACHE_NAME = "dassa-mp3-v27";
 // Songs live in their own cache so app updates don't download them again
 const MUSIC_CACHE = "dassa-mp3-music";
 
@@ -6,8 +6,6 @@ const MUSIC_CACHE = "dassa-mp3-music";
 const CORE = ["./", "./style.css", "./input.js", "./manifest.json"];
 const IMAGES = [
     "icon-192.png", "icon-512.png", "play.png", "pause.png", "mascot-bg.webp", "melt.png",
-    "frame1.png", "frame2.png", "frame3.png", "frame4.png",
-    "frame5.png", "frame6.png", "frame7.png", "frame8.png",
 ].map((name) => `./images/${name}`);
 
 
