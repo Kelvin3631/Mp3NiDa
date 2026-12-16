@@ -169,7 +169,7 @@ function pauseTrack() {
 function setPlayingUI(playing) {
     document.body.classList.toggle("playing", playing);
     const tagEl = document.getElementById("nowTag");
-    if (tagEl) tagEl.textContent = playing ? "Now spinning" : "Paused";
+    if (tagEl) tagEl.textContent = playing ? "Now Playing" : "Paused";
     playPauseBtn.title = playing ? "Pause" : "Play";
     playPauseBtn.setAttribute("aria-label", playPauseBtn.title);
 }

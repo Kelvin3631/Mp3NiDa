@@ -1,9 +1,9 @@
-const CACHE_NAME = "dassa-mp3-v27";
+const CACHE_NAME = "dassa-mp3-v37";
 // Songs live in their own cache so app updates don't download them again
 const MUSIC_CACHE = "dassa-mp3-music";
 
 // "./" is the page itself (some hosts redirect ./index.html, which breaks offline launch)
-const CORE = ["./", "./style.css", "./input.js", "./manifest.json"];
+const CORE = ["./", "./style.css", "./input.js", "./garden.css", "./garden.js", "./manifest.json"];
 const IMAGES = [
     "icon-192.png", "icon-512.png", "play.png", "pause.png", "mascot-bg.webp", "melt.png",
 ].map((name) => `./images/${name}`);
